@@ -1,6 +1,7 @@
 #ifndef LOJA_JOGOS_PRODUTO_HPP
 #define LOJA_JOGOS_PRODUTO_HPP
 
+#include <iosfwd>
 #include <string>
 
 namespace loja_jogos {
@@ -27,6 +28,8 @@ private:
     std::string titulo_;
     double preco_base_;
 };
+
+std::ostream& operator<<(std::ostream& os, const Produto& produto);
 
 } 
 

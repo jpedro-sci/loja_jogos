@@ -1,10 +1,14 @@
 #include "loja_jogos/produto.hpp"
-
+#include <ostream>
 #include <iomanip>
 #include <sstream>
 #include <utility>
 
 namespace loja_jogos {
+
+std::ostream& operator<<(std::ostream& os, const Produto& produto) {
+    return os << produto.resumo();
+}
 
 Produto::Produto(std::string titulo, double preco_base)
     : titulo_(std::move(titulo)), preco_base_(preco_base) {}
