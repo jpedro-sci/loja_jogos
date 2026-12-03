@@ -4,20 +4,10 @@
 
 namespace loja_jogos {
 
-int Jogo::vivos_ = 0;
-int Jogo::criados_ = 0;
-
 Jogo::Jogo(std::string titulo, double preco_base, double tamanho_gb, std::string plataforma)
     : Produto(std::move(titulo), preco_base),
       tamanho_gb_(tamanho_gb),
-      plataforma_(std::move(plataforma)) {
-    ++vivos_;
-    ++criados_;
-}
-
-Jogo::~Jogo() {
-    --vivos_;
-}
+      plataforma_(std::move(plataforma)) {}
 
 std::string Jogo::tipo() const {
     return "Jogo";
@@ -33,14 +23,6 @@ double Jogo::tamanho_gb() const {
 
 std::string Jogo::plataforma() const {
     return plataforma_;
-}
-
-int Jogo::vivos() {
-    return vivos_;
-}
-
-int Jogo::criados() {
-    return criados_;
 }
 
 }
