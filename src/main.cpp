@@ -2,6 +2,7 @@
 #include "loja_jogos/biblioteca.hpp"
 #include "loja_jogos/contrato.hpp"
 #include "loja_jogos/dlc.hpp"
+#include "loja_jogos/erros.hpp"
 #include "loja_jogos/jogo.hpp"
 #include "loja_jogos/produto.hpp"
 
@@ -49,6 +50,69 @@ int main() {
     }
     std::cout << "  depois do escopo: Jogo vivos=" << Jogo::vivos()
               << " criados=" << Jogo::criados() << "\n";
+
+    std::cout << "\n=== 4. os templates ===\n";
+    {
+        Colecao<Jogo> jogos_pc;
+        jogos_pc += std::make_unique<Jogo>("Terraria", 19.99, 0.4, "PC");
+        jogos_pc += std::make_unique<Jogo>("Subnautica", 57.99, 20.0, "PC");
+
+        Colecao<Produto> mix_loja;
+        mix_loja += std::make_unique<DLC>("Echoes of the Eye", 28.99, "Outer Wilds");
+        mix_loja += std::make_unique<Assinatura>("Passe Semestral", 24.90, 6);
+
+        std::cout << std::fixed << std::setprecision(2);
+        std::cout << "  Colecao<Jogo>: " << jogos_pc.size() << " itens, espaco="
+                  << jogos_pc.espaco_necessario_gb() << " GB\n";
+        std::cout << "  Colecao<Produto>: " << mix_loja.size() << " itens, espaco="
+                  << mix_loja.espaco_necessario_gb() << " GB\n";
+        std::cout << "  CRTP dentro do escopo -> Jogo vivos=" << Jogo::vivos()
+                  << " criados=" << Jogo::criados()
+                  << " | DLC vivos=" << DLC::vivos()
+                  << " criados=" << DLC::criados() << "\n";
+    }
+    std::cout << "  CRTP depois do escopo -> Jogo vivos=" << Jogo::vivos()
+              << " | DLC vivos=" << DLC::vivos() << "\n";
+
+    std::cout << "\n=== 5. os erros ===\n";
+    {
+        auto ok = criar_jogo("Outer Wilds", 67.99, 8.0, "PC");
+        if (std::holds_alternative<std::unique_ptr<Jogo>>(ok)) {
+            std::cout << "  [E3 ok] " << *std::get<std::unique_ptr<Jogo>>(ok) << "\n";
+        }
+
+        auto r1 = criar_jogo("", 50.0, 10.0, "PC");
+        auto r2 = criar_jogo("Jogo Bugado", -15.0, 10.0, "PC");
+        auto r3 = criar_jogo("Jogo Leve Demais", 50.0, 0.0, "PC");
+        std::cout << "  [E3 recusa 1] " << descrever(std::get<MotivoRecusa>(r1)) << "\n";
+        std::cout << "  [E3 recusa 2] " << descrever(std::get<MotivoRecusa>(r2)) << "\n";
+        std::cout << "  [E3 recusa 3] " << descrever(std::get<MotivoRecusa>(r3)) << "\n";
+
+        Colecao<Jogo> catalogo;
+        catalogo += std::make_unique<Jogo>("Hades", 73.99, 15.0, "PC");
+        auto preco = catalogo.buscar_preco("Jogo Inexistente");
+        std::cout << "  [E2 optional] busca 'Jogo Inexistente': "
+                  << (preco.has_value() ? "encontrado" : "nullopt") << "\n";
+
+        auto resp = criar_jogo("Jogo Mobile", 29.90, 2.0, "Android");
+        std::cout << "  [E4 criar_jogo] respondeu: "
+                  << descrever(std::get<MotivoRecusa>(resp)) << "\n";
+        try {
+            auto j = exigir_jogo("Jogo Mobile", 29.90, 2.0, "Android");
+            (void)j;
+        } catch (const ErroCatalogoInvalido& e) {
+            std::cout << "  [E4 exigir_jogo] lancou: " << e.what()
+                      << " (codigo motivo=" << static_cast<int>(e.motivo()) << ")\n";
+        }
+
+        try {
+            auto chave = obter_chave_ativacao(404, false);
+            (void)chave;
+        } catch (const ErroProdutoIndisponivel& e) {
+            std::cout << "  [E1 indisponivel] " << e.what()
+                      << " (id=" << e.codigo_produto() << ")\n";
+        }
+    }
 
     std::cout << "vivos=" << Jogo::vivos() << "\n";
     return 0;

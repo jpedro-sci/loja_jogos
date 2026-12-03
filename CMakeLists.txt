@@ -10,7 +10,7 @@ add_library(loja_nucleo
     src/jogo.cpp
     src/dlc.cpp
     src/assinatura.cpp
-    src/biblioteca.cpp
+    src/erros.cpp
 )
 
 target_include_directories(loja_nucleo PUBLIC
