@@ -14,7 +14,7 @@
 int main() {
     using namespace loja_jogos;
 
-    std::cout << "=== 1. o acervo polimorfico ===\n";
+    std::cout << "1. o acervo polimorfico \n";
     {
         std::vector<std::unique_ptr<Produto>> acervo;
         acervo.push_back(std::make_unique<Jogo>("Kingdom Come: Deliverance II", 249.90, 95.5, "PC"));
@@ -26,7 +26,7 @@ int main() {
         }
     }
 
-    std::cout << "\n=== 2. os operadores ===\n";
+    std::cout << "\n2. os operadores \n";
     {
         Biblioteca bib;
         bib += std::make_unique<Jogo>("Hollow Knight", 46.99, 9.0, "PC");
@@ -39,7 +39,7 @@ int main() {
                   << std::fixed << std::setprecision(2) << bib.valor_total() << "\n";
     }
 
-    std::cout << "\n=== 3. os contadores ===\n";
+    std::cout << "\n3. os contadores \n";
     {
         Biblioteca temp;
         temp += std::make_unique<Jogo>("Stardew Valley", 24.99, 0.5, "PC");
@@ -51,7 +51,7 @@ int main() {
     std::cout << "  depois do escopo: Jogo vivos=" << Jogo::vivos()
               << " criados=" << Jogo::criados() << "\n";
 
-    std::cout << "\n=== 4. os templates ===\n";
+    std::cout << "\n4. os templates \n";
     {
         Colecao<Jogo> jogos_pc;
         jogos_pc += std::make_unique<Jogo>("Terraria", 19.99, 0.4, "PC");
@@ -74,7 +74,7 @@ int main() {
     std::cout << "  CRTP depois do escopo -> Jogo vivos=" << Jogo::vivos()
               << " | DLC vivos=" << DLC::vivos() << "\n";
 
-    std::cout << "\n=== 5. os erros ===\n";
+    std::cout << "\n5. os erros \n";
     {
         auto ok = criar_jogo("Outer Wilds", 67.99, 8.0, "PC");
         if (std::holds_alternative<std::unique_ptr<Jogo>>(ok)) {
@@ -114,6 +114,6 @@ int main() {
         }
     }
 
-    std::cout << "vivos=" << Jogo::vivos() << "\n";
+    std::cout << "vivos=" << (Jogo::vivos() + DLC::vivos()) << "\n";
     return 0;
 }
