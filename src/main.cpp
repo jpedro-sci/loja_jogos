@@ -5,11 +5,35 @@
 #include "loja_jogos/erros.hpp"
 #include "loja_jogos/jogo.hpp"
 #include "loja_jogos/produto.hpp"
+#include "loja_jogos/relator_status.hpp"
 
 #include <iomanip>
 #include <iostream>
 #include <memory>
 #include <vector>
+
+class TerminalLoja : public loja_jogos::RelatorStatus {
+public:
+    explicit TerminalLoja(const loja_jogos::Colecao<loja_jogos::Jogo>& catalogo)
+        : catalogo_(catalogo) {}
+
+    ~TerminalLoja() override = default;
+
+    void exibir_status(const std::string& mensagem) override {
+        std::cout << "  [status terminal] " << mensagem << "\n";
+    }
+
+    void atualizar_catalogo() override {
+        for (const auto& item : catalogo_) {
+            if (item) {
+                std::cout << "  " << *item << "\n";
+            }
+        }
+    }
+
+private:
+    const loja_jogos::Colecao<loja_jogos::Jogo>& catalogo_;
+};
 
 int main() {
     using namespace loja_jogos;
@@ -90,6 +114,11 @@ int main() {
 
         Colecao<Jogo> catalogo;
         catalogo += std::make_unique<Jogo>("Hades", 73.99, 15.0, "PC");
+
+        TerminalLoja terminal(catalogo);
+        terminal.atualizar_catalogo();
+        terminal.exibir_status("catalogo do terminal carregado");
+
         auto preco = catalogo.buscar_preco("Jogo Inexistente");
         std::cout << "  [E2 optional] busca 'Jogo Inexistente': "
                   << (preco.has_value() ? "encontrado" : "nullopt") << "\n";
